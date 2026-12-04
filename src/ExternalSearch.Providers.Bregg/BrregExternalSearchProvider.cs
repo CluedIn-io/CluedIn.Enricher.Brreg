@@ -427,6 +427,30 @@ namespace CluedIn.ExternalSearch.Providers.Bregg
             metadata.Properties[BrregVocabulary.Organization.Endorsements]                  = resultItem.Data.Endorsements.PrintIfAvailable(v => string.Join(", ", v.Where(e => !string.IsNullOrWhiteSpace(e.Text)).Select(e => e.Text)));
             metadata.Properties[BrregVocabulary.Organization.IsPartOfCorporateGroup]        = resultItem.Data.IsPartOfCorporateGroup.PrintIfAvailable();
             metadata.Properties[BrregVocabulary.Organization.ResponseClass]                 = resultItem.Data.ResponseClass.PrintIfAvailable();
+
+            PopulateHistoricalNames(metadata, resultItem.Data.HistoricalNames);
+        }
+
+        private static void PopulateHistoricalNames(IEntityMetadata metadata, List<HistoricalName> historicalNames)
+        {
+            if (historicalNames == null)
+                return;
+
+            var vocabulary = BrregVocabulary.Organization;
+
+            var names = historicalNames
+                .Where(h => !string.IsNullOrWhiteSpace(h?.Name))
+                .Take(BrregOrganizationVocabulary.MaxHistoricalNames)
+                .ToList();
+
+            for (var i = 0; i < names.Count; i++)
+            {
+                metadata.Properties[vocabulary.HistoricalName[i]] = names[i].Name.Trim();
+
+                var period = BrregExternalSearchProviderUtil.FormatHistoricalNameDate(names[i].FromDate, names[i].ToDate);
+                if (period != null)
+                    metadata.Properties[vocabulary.HistoricalNameDate[i]] = period;
+            }
         }
 
         private static void PopulateAddress(IEntityMetadata metadata, BrregAddressVocabulary vocabulary, PostAddress address)

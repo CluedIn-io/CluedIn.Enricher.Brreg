@@ -66,6 +66,15 @@ namespace CluedIn.ExternalSearch.Providers.Bregg.Vocabularies
                 Endorsements                       = group.Add(new VocabularyKey("endorsements",                       VocabularyKeyDataType.Text));
                 IsPartOfCorporateGroup             = group.Add(new VocabularyKey("isPartOfCorporateGroup",             VocabularyKeyDataType.Boolean));
                 ResponseClass                      = group.Add(new VocabularyKey("responseClass",                      VocabularyKeyDataType.Text,        VocabularyKeyVisibility.Hidden));
+
+                HistoricalName     = new VocabularyKey[MaxHistoricalNames];
+                HistoricalNameDate = new VocabularyKey[MaxHistoricalNames];
+
+                for (var i = 0; i < MaxHistoricalNames; i++)
+                {
+                    HistoricalName[i]     = group.Add(new VocabularyKey($"historicalName{i + 1}",     $"Historical Name {i + 1}",      VocabularyKeyDataType.Text, VocabularyKeyVisibility.NotSet));
+                    HistoricalNameDate[i] = group.Add(new VocabularyKey($"historicalName{i + 1}Date", $"Historical Name {i + 1} Date", VocabularyKeyDataType.Text, VocabularyKeyVisibility.NotSet));
+                }
             });
 
             AddMapping(BrregNumber,                   CluedIn.Core.Data.Vocabularies.Vocabularies.CluedInOrganization.CodesBrreg);
@@ -115,5 +124,14 @@ namespace CluedIn.ExternalSearch.Providers.Bregg.Vocabularies
         public VocabularyKey Endorsements { get; protected set; }
         public VocabularyKey IsPartOfCorporateGroup { get; protected set; }
         public VocabularyKey ResponseClass { get; protected set; }
+
+        /// <summary>Maximum number of historical names exposed as numbered vocabulary keys (historicalName1..N).</summary>
+        public const int MaxHistoricalNames = 20;
+
+        /// <summary>Keys historicalName1..historicalName20 (index 0 = historicalName1).</summary>
+        public VocabularyKey[] HistoricalName { get; protected set; }
+
+        /// <summary>Keys historicalName1Date..historicalName20Date (index 0 = historicalName1Date).</summary>
+        public VocabularyKey[] HistoricalNameDate { get; protected set; }
     }
 }
