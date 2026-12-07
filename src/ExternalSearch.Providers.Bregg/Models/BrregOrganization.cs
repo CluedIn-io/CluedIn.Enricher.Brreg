@@ -131,6 +131,9 @@ namespace CluedIn.ExternalSearch.Providers.Bregg.Models
         [JsonProperty("erIKonsern")]
         public bool? IsPartOfCorporateGroup { get; set; }
 
+        [JsonProperty("historiskeNavn")]
+        public List<HistoricalName> HistoricalNames { get; set; }
+
         [JsonProperty("respons_klasse")]
         public string ResponseClass { get; set; }
 

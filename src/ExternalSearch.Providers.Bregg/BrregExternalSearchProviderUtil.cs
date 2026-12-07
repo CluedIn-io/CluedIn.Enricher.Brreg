@@ -55,6 +55,33 @@ namespace CluedIn.ExternalSearch.Providers.Bregg
             return false;
         }
 
+        /// <summary>
+        /// Formats a Brreg historical name period, e.g. "2001-05-11 08:32:09" / "2007-10-01 06:44:33" => "2001-05-11 to 2007-10-01".
+        /// Returns null when neither date is available.
+        /// </summary>
+        internal static string FormatHistoricalNameDate(string fromDate, string toDate)
+        {
+            var from = ToDateOnly(fromDate);
+            var to   = ToDateOnly(toDate);
+
+            if (from != null && to != null) return $"{from} to {to}";
+            if (from != null)               return $"from {from}";
+            if (to != null)                 return $"until {to}";
+
+            return null;
+        }
+
+        private static string ToDateOnly(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return null;
+
+            value = value.Trim();
+
+            // Brreg returns "yyyy-MM-dd HH:mm:ss"; only the date part is relevant.
+            return value.Length > 10 ? value.Substring(0, 10) : value;
+        }
+
         internal static Func<string, bool> NamePostFixFilter(HashSet<string> countryCode, Func<string, bool> countryFilter, HashSet<string> contains, HashSet<string> name, HashSet<string> postFixes)
         {
             bool PostFixFilter(string value)
